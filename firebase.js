@@ -1,9 +1,15 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {initializeAppCheck, ReCaptchaEnterpriseProvider} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,collection,doc,onSnapshot,addDoc,runTransaction,serverTimestamp,query,where,getDocs} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const config={apiKey:'AIzaSyDgoOX0mEN6tLvpy_VBUYKf1AmsQrNYN2w',authDomain:'rt-contact-directory.firebaseapp.com',projectId:'rt-contact-directory',storageBucket:'rt-contact-directory.firebasestorage.app',messagingSenderId:'412796664178',appId:'1:412796664178:web:ea03389401769337bdc5eb'};
 const ADMIN='HXJYe3fueEgVqyzUIebPnnjebWe2';
-const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(config);
+const appCheck=initializeAppCheck(app,{
+ provider:new ReCaptchaEnterpriseProvider('6LfA4T0uAAAAAAoxzVAlVA7_xGZzzmUF-_S4OIQc'),
+ isTokenAutoRefreshEnabled:true
+});
+const auth=getAuth(app),db=getFirestore(app);
 const ref=(c,id)=>doc(db,c,id), col=c=>collection(db,c), date=()=>new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'});
 const assertAdmin=()=>{if(auth.currentUser?.uid!==ADMIN)throw Error('沒有管理權限')};
 const normalize=s=>s.trim().normalize('NFKC').toLowerCase().replace(/\s+/g,'');
