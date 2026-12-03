@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function isAdmin() {
+   return request.auth != null && request.auth.uid == "HXJYe3fueEgVqyzUIebPnnjebWe2";
+  }
+  function text(v, n) { return v is string && v.size() <= n; }
+  function category(v) { return v in ['藥品','醫療儀器','居護所']; }
+  function contact(c) {
+   return c is map && c.keys().hasAll(['name','role','mobile','phone','email']) && c.keys().hasOnly(['name','role','mobile','phone','email']) &&
+    text(c.name,100) && c.name.size()>0 && text(c.role,500) && text(c.mobile,100) && text(c.phone,100) && text(c.email,254) && (c.mobile.size()>0 || c.phone.size()>0);
+  }
+  function contacts(c) {
+   return c is list && c.size()>0 && c.size()<=20
+    && (c.size() <= 0 || contact(c[0]))
+    && (c.size() <= 1 || contact(c[1]))
+    && (c.size() <= 2 || contact(c[2]))
+    && (c.size() <= 3 || contact(c[3]))
+    && (c.size() <= 4 || contact(c[4]))
+    && (c.size() <= 5 || contact(c[5]))
+    && (c.size() <= 6 || contact(c[6]))
+    && (c.size() <= 7 || contact(c[7]))
+    && (c.size() <= 8 || contact(c[8]))
+    && (c.size() <= 9 || contact(c[9]))
+    && (c.size() <= 10 || contact(c[10]))
+    && (c.size() <= 11 || contact(c[11]))
+    && (c.size() <= 12 || contact(c[12]))
+    && (c.size() <= 13 || contact(c[13]))
+    && (c.size() <= 14 || contact(c[14]))
+    && (c.size() <= 15 || contact(c[15]))
+    && (c.size() <= 16 || contact(c[16]))
+    && (c.size() <= 17 || contact(c[17]))
+    && (c.size() <= 18 || contact(c[18]))
+    && (c.size() <= 19 || contact(c[19]))
+   ;
+  }
+  function validSubmission(d) {
+   return d.keys().hasAll(['company','category','service','region','emergency','note','purpose','contacts','targetId','status','date','createdAt']) &&
+    d.keys().hasOnly(['company','category','service','region','emergency','note','purpose','contacts','targetId','status','date','createdAt']) &&
+    d.status == '待審核' && category(d.category) && text(d.company,200) && d.company.size()>0 &&
+    text(d.service,2000) && text(d.region,500) && text(d.emergency,100) && text(d.note,2000) && text(d.date,30) && d.createdAt == request.time && contacts(d.contacts) &&
+    ((d.purpose == '建立新資料' && d.targetId == null) ||
+     (d.purpose == '更新資料' && d.targetId is string && d.targetId.matches('^[a-f0-9]{64}$') &&
+      exists(/databases/$(database)/documents/publicCompanies/$(d.targetId)) &&
+      get(/databases/$(database)/documents/publicCompanies/$(d.targetId)).data.company == d.company &&
+      get(/databases/$(database)/documents/publicCompanies/$(d.targetId)).data.category == d.category));
+  }
+  match /publicCompanies/{id} {
+   allow read: if true;
+   allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['company','category']) && text(request.resource.data.company,200) && category(request.resource.data.category);
+   allow delete: if isAdmin();
+  }
+  match /companies/{id} { allow read, write: if isAdmin(); }
+  match /submissions/{id} {
+   allow create: if validSubmission(request.resource.data);
+   allow read, update, delete: if isAdmin();
+  }
+  match /history/{id} { allow read, write: if isAdmin(); }
+  match /{document=**} { allow read, write: if false; }
+ }
+}
