@@ -14,7 +14,7 @@ const ref=(c,id)=>doc(db,c,id), col=c=>collection(db,c), date=()=>new Date().toL
 const assertAdmin=()=>{if(auth.currentUser?.uid!==ADMIN)throw Error('沒有管理權限')};
 const normalize=s=>s.trim().normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 const companyKey=async (category,company)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(category+'|'+normalize(company))))).map(x=>x.toString(16).padStart(2,'0')).join('');
-const clean=(r)=>{const o={};for(const k of ['company','category','service','region','emergency','note','purpose'])o[k]=String(r[k]??'').trim();o.contacts=r.contacts.map(c=>Object.fromEntries(['name','role','mobile','phone','email'].map(k=>[k,String(c[k]??'').trim()])));if(!['藥品','醫療儀器','居護所'].includes(o.category)||!o.company||o.company.length>200||!o.contacts.length||o.contacts.length>20||o.contacts.some(c=>!c.name||!(c.phone||c.mobile)))throw Error('資料欄位不完整');return o};
+const clean=(r)=>{const o={};for(const k of ['company','category','service','region','emergency','note','purpose'])o[k]=String(r[k]??'').trim();o.contacts=r.contacts.map(c=>Object.fromEntries(['name','role','mobile','phone','email','lineId','lineUrl'].map(k=>[k,String(c[k]??'').trim()])));if(!['藥品','醫療儀器','居護所'].includes(o.category)||!o.company||o.company.length>200||!o.contacts.length||o.contacts.length>20||o.contacts.some(c=>!c.name||!(c.phone||c.mobile)))throw Error('資料欄位不完整');return o};
 let unsubs=[];
 const api={
  start(cb){let cache={};const emit=()=>cb.privateData(Object.values(cache).flat());const watch=(c,fn)=>onSnapshot(col(c),s=>fn(s.docs.map(d=>({...d.data(),id:d.id}))),cb.error);if(PAGE==='vendor')watch('publicCompanies',cb.publicData);

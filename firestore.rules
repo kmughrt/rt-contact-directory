@@ -7,8 +7,8 @@ service cloud.firestore {
   function text(v, n) { return v is string && v.size() <= n; }
   function category(v) { return v in ['藥品','醫療儀器','居護所']; }
   function contact(c) {
-   return c is map && c.keys().hasAll(['name','role','mobile','phone','email']) && c.keys().hasOnly(['name','role','mobile','phone','email']) &&
-    text(c.name,100) && c.name.size()>0 && text(c.role,500) && text(c.mobile,100) && text(c.phone,100) && text(c.email,254) && (c.mobile.size()>0 || c.phone.size()>0);
+   return c is map && c.keys().hasAll(['name','role','mobile','phone','email']) && c.keys().hasOnly(['name','role','mobile','phone','email','lineId','lineUrl']) &&
+    text(c.name,100) && c.name.size()>0 && text(c.role,500) && text(c.mobile,100) && text(c.phone,100) && text(c.email,254) && text(c.get('lineId',''),100) && text(c.get('lineUrl',''),300) && (c.mobile.size()>0 || c.phone.size()>0);
   }
   function contacts(c) {
    return c is list && c.size()>0 && c.size()<=20
@@ -38,7 +38,7 @@ service cloud.firestore {
    return d.keys().hasAll(['company','category','service','region','emergency','note','purpose','contacts','targetId','status','date','createdAt']) &&
     d.keys().hasOnly(['company','category','service','region','emergency','note','purpose','contacts','targetId','status','date','createdAt']) &&
     d.status == '待審核' && category(d.category) && text(d.company,200) && d.company.size()>0 &&
-    text(d.service,2000) && text(d.region,500) && text(d.emergency,100) && text(d.note,2000) && text(d.date,30) && d.createdAt == request.time && contacts(d.contacts) &&
+    text(d['service'],2000) && text(d.region,500) && text(d.emergency,100) && text(d.note,2000) && text(d.date,30) && d.createdAt == request.time && contacts(d.contacts) &&
     ((d.purpose == '建立新資料' && d.targetId == null) ||
      (d.purpose == '更新資料' && d.targetId is string && d.targetId.matches('^[a-f0-9]{64}$') &&
       exists(/databases/$(database)/documents/publicCompanies/$(d.targetId)) &&
